@@ -39,7 +39,7 @@ A configuration parameter has the following properties:
 
 All of these parameters can be edited in the configuration parameter's _detail page_ of the admin section.
 
-> [!WARNING]
+> [!CAUTION]
 > ##### Do not delete pre-existing configuration parameters
 > 
 > Some of the configuration parameters are pre-generated when the system is first installed and are vital for a correct operation.
@@ -50,7 +50,7 @@ All of these parameters can be edited in the configuration parameter's _detail p
 >  
 > A future version of the system may prevent you from deleting these privileged parameters, but for the moment it is indeed possible to delete them. 
 
-> [!WARNING]
+> [!CAUTION]
 > ##### Do not change a pre-existing configuration parameter's `name` property
 > Since the system relies on the existence of some pre-existing configuration parameters, changing their `name` property will cause the system to malfunction.
 > 
@@ -90,7 +90,7 @@ A _'coverage configuration'_ is a set of configuration parameters which allow th
 Coverage configurations can be marked with a set of _'possible values'_. Each possible value is one of the allowed values from the exiting configuration parameters. These possible values are then eligible for using in the coverage configuration's properties that accept a templated string. 
 Possible values are also used to build the set of valid _'coverage identifiers'_ for a coverage configuration.
 
-> [!INFO] 
+> [!NOTE] 
 > ##### Coverage identifiers
 > 
 > A coverage identifier represents a single NetCDF file and its underlying relevant variable.
