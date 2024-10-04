@@ -119,7 +119,7 @@ Possible values are also used to build the set of valid _'coverage identifiers'_
 A coverage configuration has a number of properties which can be set to a _templated string_. These enable a flexible way of describing the location of NetCDF files and their related variables.
 
 > [!NOTE] 
-> ###### Templated strings
+> ##### Templated strings
 > 
 > A templated string is a string that has special marks, which are dynamically rendered at runtime. 
 > 
