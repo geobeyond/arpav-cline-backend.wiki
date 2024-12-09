@@ -121,7 +121,7 @@ In either case, the value of both the backend and frontend image parameters must
 including the registry and including the tag name.
 
 > [!NOTE]
-> ##### Prefer to versioned docker images
+> ##### Prefer to deploy versioned docker images
 > 
 > In order to make it easy to always know which code is running in the production environment, always use a properly
 > versioned docker tag. This means pushing a git tag to the respective source code repository and using the same
