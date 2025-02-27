@@ -27,29 +27,29 @@ to provide a suitable `username`/`password` pair in order to gain access to this
 
 It is divided into the following sections:
 
-1. **Climatic indicators**
+1. [Climatic indicators](#climatic-indicators)
 
-2. **Spatial regions**
+2. [Spatial regions](#spatial-regions)
 
-3. Overviews
-    1. **Forecasts**
-    2. **Observations**
+3. [Overviews](#overviews)
+    1. [Forecasts](#forecast-overviews)
+    2. [Observations](#observation-overviews)
 
-4. Forecasts
-    1. **Coverage configurations**
-    2. **Year period groups**
-    3. **Models**
-    4. **Model groups**
-    5. **Time windows**
+4. [Forecasts](#forecasts)
+    1. [Coverage configurations](#forecast-coverage-configurations-fcc)
+    2. [Year period groups](#forecast-year-period-groups)
+    3. [Models](#forecast-models)
+    4. [Model groups](#forecast-model-groups)
+    5. [Time windows](#forecast-time-windows)
 
-5. Historical
-    1. **Coverage configurations**
-    2. **Year period groups**
+5. [Historical](#historical)
+    1. [Coverage configurations](#historical-coverage-configurations-hcc)
+    2. [Year period groups](#historical-year-period-groups)
 
-6. Observations
-    1. **Measurements**
-    2. **Series configurations**
-    3. **Stations**
+6. [Observations](#observations)
+    1. [Measurements](#observation-measurements)
+    2. [Series configurations](#observation-series-configurations-osc)
+    3. [Stations](#stations)
 
 Each section starts out by showing a _list page_ that allows searching for the relevant elements, which can then be 
 inspected and possibly edited in their corresponding _detail page_.
@@ -244,6 +244,8 @@ Additionally, climatic indicators are where some disambiguation configuration pa
 Like its name implies, a spatial region is the spatial delimitation of relevant geographical areas in the context of
 the system. Together with a climatic indicator, a spatial region is used to define forecast and historical coverages.
 A spatial region's most notable property is its `name`.
+
+[[https://github.com/geobeyond/arpav-cline-backend/wiki/images/arpav_cline_spatial_regions_map.png]]
 
 
 ### Overviews
