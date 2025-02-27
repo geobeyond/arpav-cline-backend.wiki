@@ -1,11 +1,10 @@
 # Admin user guide
 
-There are four admin-oriented sections which can be used to control the system:
+There are three admin-oriented sections which can be used to control the system:
 
-1. Admin UI - can be used to edit system data
-2. Prefect UI - useful for monitoring the periodic refresh of observation data 
-3. Tolgee translations app - used to translate the main user interface
-4. `arpav-cline` - Command-line interface used to execute highly privileged operations
+1. [Admin UI](#admin-ui) - can be used to edit system data
+2. [Prefect UI](#prefect-ui) - useful for monitoring the periodic refresh of observation data 
+3. [Tolgee translations app](#tolgee-translations-app) - used to translate the main user interface
 
 
 ## Admin UI
@@ -182,13 +181,27 @@ following table:
 </table>
 
 
-### Wildcard strings
+#### Wildcard templated strings
 
-In addition to being a templated string, this property is also interpreted as a shell-like pattern. This means that 
-it is possible to define a filename pattern which the system will resolve at runtime. Recognized characters:
+Some properties, in addition to being a templated string, are also able to recognize shell-like wildcard characters. 
+These are mainly applicable for dealing with file paths. This means that it is possible to define a filename pattern 
+which the system will resolve at runtime. Recognized characters:
 
-- `*`: matches everything
-- `?`
+- `?`: matches any single character 
+- `*`: matches any character and any number of times
+
+Example:
+
+The historical coverage configuration identified by `` has the following `thredds_url_pattern`:
+
+```
+cline_yr/{climatic_indicator}_{year_period}_????-????_py85.nc 
+```
+   
+The sequence `????-????` denotes four characters which can have any value, then a single '-' (slash) and then another
+sequence of four characters which can take any value. This pattern would be able to accommodate a situation where the
+filename of the respective NetCDF file would be updated from a value like `cline_yr/TDd_M01_1992-2023_py85.nc` to
+`cline_yr/TDd_M01_1992-2024_py85.nc`.
 
 
 ### Climatic indicators
@@ -269,11 +282,11 @@ the actual NetCDF file details are configured. Year period groups, models and ti
 
 ##### Forecast coverage configurations
 
-A **forecast coverage configuration** is a set of configuration parameters which allow the system to locate and use 
-forecast-related NetCDF files served by a THREDDS server. Each forecast coverage configuration represents a number of 
-NetCDF files by means of combining its multiple parameters.
+A **Forecast Coverage Configuration (FCC)** is a set of configuration parameters which allow the system to locate 
+and use forecast-related NetCDF files served by a THREDDS server. Each FCC represents a number of NetCDF files by 
+means of combining its multiple parameters.
 
-A forecast coverage configuration holds information related to a specific set of climatic indicator and spatial region, 
+An FCC holds information related to a specific set of climatic indicator and spatial region, 
 which are usually combined by means of specifying multiple scenarios and both a forecast model group and also a year 
 period group. The following are useful properties of forecast coverage configurations:
 
@@ -296,76 +309,361 @@ period group. The following are useful properties of forecast coverage configura
 ###### Forecast coverages
 
 At runtime the system is able to take the information contained in the existing forecast coverage configurations and
-generate **forecast coverages**. Depending on the respective configuration's `scenarios`, `forecast_model_group`, 
-`year_period_group` and `time_windows`, a single forecast coverage configuration can be used to generate multiple 
-forecast coverages. While a forecast coverage configuration (FCC) has templated strings and multiple values for its 
-properties, a concrete forecast coverage (FC) has only one value for each property and has all its respective 
-properties rendered in such a way in order to make it represent a single NetCDF file.
+generate **Forecast Coverages (FC)**. Depending on the respective configuration's `scenarios`, `forecast_model_group`, 
+`year_period_group` and `time_windows`, a single FCC can be used to generate multiple FCs. While an FCC has templated 
+strings and multiple values for some of its properties, a concrete FC has only one value for each property and has all 
+its respective properties rendered in such a way in order to make it represent a single NetCDF file.
 
-As an example, the FCC denoted by the identifier `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble`
-can be used by the system to generate the following forecast coverages:
+As an example, the single FCC denoted by the identifier 
+`forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble` can be used by the system to generate the 
+following 27 forecast coverages:
 
-- `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp26-winter-tw1`
-- `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp26-winter-tw2`
-- `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp26-spring-tw1`
-- `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp26-spring-tw2`
-- `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp26-summer-tw1`
-- `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp26-summer-tw2`
-- `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp26-autumn-tw1`
-- `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp26-autumn-tw2`
-- `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp45-winter-tw1`
-- `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp45-winter-tw2`
-- `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp45-spring-tw1`
-- `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp45-spring-tw2`
-- `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp45-summer-tw1`
-- `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp45-summer-tw2`
-- `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp45-autumn-tw1`
-- `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp45-autumn-tw2`
-- `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp85-winter-tw1`
-- `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp85-winter-tw2`
-- `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp85-spring-tw1`
-- `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp85-spring-tw2`
-- `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp85-summer-tw1`
-- `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp85-summer-tw2`
-- `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp85-autumn-tw1`
-- `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp85-autumn-tw2`
+1. `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp26-winter-tw1`
+2. `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp26-winter-tw2`
+3. `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp26-spring-tw1`
+4. `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp26-spring-tw2`
+5. `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp26-summer-tw1`
+6. `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp26-summer-tw2`
+7. `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp26-autumn-tw1`
+8. `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp26-autumn-tw2`
+9. `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp45-winter-tw1`
+10. `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp45-winter-tw2`
+11. `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp45-spring-tw1`
+12. `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp45-spring-tw2`
+13. `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp45-summer-tw1`
+14. `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp45-summer-tw2`
+15. `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp45-autumn-tw1`
+16. `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp45-autumn-tw2`
+17. `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp85-winter-tw1`
+18. `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp85-winter-tw2`
+19. `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp85-spring-tw1`
+20. `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp85-spring-tw2`
+21. `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp85-summer-tw1`
+22. `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp85-summer-tw2`
+23. `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp85-autumn-tw1`
+24. `forecast-tas-anomaly-thirty_year-arpa_vfvgtaa-all_seasons-ensemble-model_ensemble-rcp85-autumn-tw2`
 
 Each individual FC contains enough information for the system to be able to retrieve the respective data from a NetCDF 
-file.
-
-
+file, show time series and provide both a WMS layer and a file download.
 
 
 ##### Forecast year period groups
 
+Year period groups represent sets of year periods. These are used to represent the year periods that are valid for 
+forecast coverage configurations. As an example, the default system configuration creates the `all_seasons` forecast 
+year period group, which is composed of year periods:
+
+- `winter`
+- `spring`
+- `summer`
+- `autumn`
+
+This year period group can then be used in forecast coverage configurations for which there are indeed NetCDF files 
+aggregated for all seasons
+
 
 ##### Forecast models
+
+Forecast models represent the climatic models that are used to generate the forecast-related NetCDF files. In the 
+context of the system these are mostly useful to define base paths and filenames which are used when locating NetCDF 
+files.
 
 
 ##### Forecast model groups
 
+Forecast model groups represent sets of forecast models. These are used to represent the models that are valid for
+forecast coverage configurations. As an example, the default system configuration creates the `five_models` forecast
+model group, which is composed of forecast models:
+
+- `ec_earth_cclm_4_8_17`
+- `ec_earth_racmo22e`
+- `ec_earth_rca4`
+- `hadgem2_racmo22e`
+- `mpi_esm_lr_remo2009`
+
+This forecast model group can then be used in forecast coverage configurations.
+
 
 ##### Forecast time windows
+
+Forecast time windows represent the time window used for generating forecast-related NetCDF files. In the
+context of the system these are mostly useful to define base paths and filenames which are used when locating NetCDF
+files.
 
 
 ### Historical
 
+This section has configurations for historical datasets. The historical coverage configurations subsection is where
+the actual NetCDF file details are configured. Year period groups are auxiliary configurations.
+
+
 ##### Historical coverage configurations
+
+An **Historical Coverage Configuration (HCC)** is a set of configuration parameters which allow the system to locate
+and use historical NetCDF files served by a THREDDS server. Each HCC represents a number of NetCDF files by
+means of combining its multiple parameters.
+
+An HCC holds information related to a specific set of climatic indicator and spatial region,
+which are usually combined by means of specifying a reference period and/or possibly a set of decades and also a year
+period group. The following are useful properties of historical coverage configurations:
+
+- reference period
+- decades
+- year period group
+- observation series configurations
+- NetCDF-related properties - These provide configuration for the system to be able to find the actual NetCDF files
+  that have data. All of these are templated strings
+    - `netcdf_main_dataset_name`,
+    - `thredds_url_pattern`,
+- WMS-related properties - `wms_main_layer_name`
+
+
+###### Historical coverages
+
+At runtime the system is able to take the information contained in the existing historical coverage configurations and
+generate **Historical Coverages (HC)**. Depending on the respective configuration's `decades` and`year_period_group`, 
+a single HCC can be used to generate multiple HCs. While an HCC has templated strings and multiple values for some 
+of its properties, a concrete HC has only one value for each property and has all its respective properties rendered 
+in such a way in order to make it represent a single NetCDF file.
+
+As an example, the single HCC denoted by the identifier `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020`
+can be used by the system to generate the following 50 historical coverages:
+
+0. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-all_year-decade_1991_2000`
+1. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-all_year-decade_2001_2010`
+2. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-all_year-decade_2011_2020`
+3. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-winter-decade_1991_2000`
+4. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-winter-decade_2001_2010`
+5. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-winter-decade_2011_2020`
+6. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-spring-decade_1991_2000`
+7. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-spring-decade_2001_2010`
+8. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-spring-decade_2011_2020`
+9. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-summer-decade_1991_2000`
+10. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-summer-decade_2001_2010`
+11. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-summer-decade_2011_2020`
+12. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-autumn-decade_1991_2000`
+13. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-autumn-decade_2001_2010`
+14. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-autumn-decade_2011_2020`
+15. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-january-decade_1991_2000`
+16. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-january-decade_2001_2010`
+17. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-january-decade_2011_2020`
+18. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-february-decade_1991_2000`
+19. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-february-decade_2001_2010`
+20. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-february-decade_2011_2020`
+21. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-march-decade_1991_2000`
+22. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-march-decade_2001_2010`
+23. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-march-decade_2011_2020`
+24. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-april-decade_1991_2000`
+25. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-april-decade_2001_2010`
+26. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-april-decade_2011_2020`
+27. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-may-decade_1991_2000`
+28. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-may-decade_2001_2010`
+29. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-may-decade_2011_2020`
+30. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-june-decade_1991_2000`
+31. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-june-decade_2001_2010`
+32. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-june-decade_2011_2020`
+33. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-july-decade_1991_2000`
+34. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-july-decade_2001_2010`
+35. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-july-decade_2011_2020`
+36. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-august-decade_1991_2000`
+37. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-august-decade_2001_2010`
+38. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-august-decade_2011_2020`
+39. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-september-decade_1991_2000`
+40. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-september-decade_2001_2010`
+41. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-september-decade_2011_2020`
+42. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-october-decade_1991_2000`
+43. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-october-decade_2001_2010`
+44. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-october-decade_2011_2020`
+45. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-november-decade_1991_2000`
+46. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-november-decade_2001_2010`
+47. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-november-decade_2011_2020`
+48. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-december-decade_1991_2000`
+49. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-december-decade_2001_2010`
+50. `historical-pr-anomaly-ten_year-arpa_v-all_periods-climate_standard_normal_1991_2020-december-decade_2011_2020`
+
+Each individual HC contains enough information for the system to be able to retrieve the respective data from a NetCDF
+file, show time series and provide both a WMS layer and a file download.
 
 
 ##### Historical year period groups
 
+Year period groups represent sets of year periods. These are used to represent the year periods that are valid for
+historical coverage configurations. As an example, the default system configuration creates the `all_months` forecast
+year period group, which is composed of year periods:
+
+- `january`
+- `february`
+- `march`
+- `april`
+- `may`
+- `june`
+- `july`
+- `august`
+- `september`
+- `october`
+- `november`
+- `december`
+
+This year period group can then be used in historical coverage configurations for which there are indeed NetCDF files
+aggregated for all months.
+
 
 ### Observations
 
+This section has configurations for observed measurements and their respective observation stations. The observation 
+series configurations subsection is the most relevant section for the purpose of configuring the system.
+
+
 ##### Observation measurements
+
+Observation measurements are gotten from third-party observations web APIs from both ARPA-V and ARPA-FVG. Each 
+measurement instance pertains to a climatic indicator and contains the following properties:
+
+- `value` - The quantity measured (ex: `1.4`)
+- `date` - When the measurement was obtained in its corresponding station (ex: `Mar 15, 1984`)
+- `climatic_indicator` - The climatic indicator being measured (ex: `pr-absolute-annual`)
+- `measurement_aggregation_type` - The type of temporal aggregation that has been applied to the measurement (ex: `MONTHLY`)
+- `observation_station` - The name of the observation station where the measurement had been made (ex: `Arabba`)
+
+**Observation measurements are not editable via the administration web UI**, they can only be visualized.
+
+Measurements are created by another component of the system, which periodically runs observation refresher tasks. This
+component is discussed below in the Prefect UI section.
 
 
 ##### Observation series configurations
 
 
+##### Stations
+
+Observation stations are gotten from third-party observations web APIs from both ARPA-V and ARPA-FVG. Each
+station is managed by one of the ARPA agencies and contains the following properties:
+
+- `name` - A human-recognizable name for the station (ex: `Vivaro`)
+- `code` - an alphanumeric code that can be used to uniquely identify the station (ex: `arpa_fvg-1`)
+- `managed_by` - contains the name of the ARPA agency which manages the station (ex: `ARPAFVG`)
+- geographical coordinates, `longitude` and `latitude` (ex: `12.7688`, `46.076529`)
+- other properties like `altitude` and activity dates
+
+**Observation stations are not editable via the administration web UI**, they can only be visualized.
+
+Stations are created by another component of the system, which periodically runs observation refresher tasks. This
+component is discussed below in the Prefect UI section.
+
+The observation stations are also made available via a vector tiles API. There is a vector tile layer containing all
+observation stations and there are also individual vector tile layers for each climatic indicator's stations. The vector
+tile layers can be discovered at the URL:
+
+<https://clima.arpa.veneto.it/vector-tiles/catalog>
+
+
+These can be used in any software client which has support for vector tile layers, for example QGIS. As an example, 
+stations that have data for the `tas-absolute-annual` climatic indicator can be loaded using a URL pattern like:
+
+    http://localhost:8877/vector-tiles/stations_tas_absolute_annual/{z}/{x}/{y}
+
+Which can be made into a visualization like the one shown below, where observation stations managed by ARPA-V are 
+colored in blue while those managed by ARPA-FVG are colored in red.
+
+[[https://github.com/geobeyond/arpav-cline-backend/wiki/images/arpav_cline_tas_absolute_annual_stations.png]]
+
+
 ## Prefect UI
+
+As mentioned above in the [observations](#observations) section, the system includes a component which takes care
+of periodically refreshing both stations and measurements. This component uses [prefect](https://prefect.io) to
+define the tasks and their execution frequency. It includes a web-based user interface that can be used to monitor
+execution and also to run tasks manually.
+
+It is available at:
+
+<https://clima.arpa.veneto.it/prefect/ui>
+
+> [!NOTE]
+> ##### Access credentials
+>
+> Access credentials to the prefect UI section would have been made available to all relevant parties. If not, please
+> request access
+
+The prefect user interface is made up of several sections, with the most relevant in the context of the system being:
+
+- [Deployments](#deployments)
+- [Runs](#runs)
+
+
+### Deployments
+
+The deployments section shows which prefect workflows are available for execution and their respective schedule. 
+The deployed workflows are described in the next table:
+
+<table>
+<thead>
+    <tr>
+        <th>Workflow</th>
+        <th>Execution frequency</th>
+        <th>Description</th>
+        <th>Artifacts</th>
+    </tr>
+</thead>
+<tbody>
+    <tr>
+        <td><pre>stations_refresher</pre>stations_refresher</td>
+        <td>Every monday, at 01h</td>
+        <td>
+            For each defined observation series configuration, contacts the respective managers (_i.e._ ARPA-V, 
+            ARPA-FVG) web APIs and refreshes existing observation stations
+        </td>
+        <td>Produces a list of new stations that were created, if any</td>
+    </tr>
+    <tr>
+        <td><pre>measurement_refresher</pre></td>
+        <td>Every monday, at 02h</td>
+        <td>
+            For each defined observation series configuration, contacts the respective managers (_i.e._ ARPA-V, 
+            ARPA-FVG) web APIs and refreshes observation measurements for all known stations
+        </td>
+        <td>Produces a list of new measurements that were created, if any</td>
+    </tr>
+    <tr>
+        <td><pre>station_variables_refresher</pre></td>
+        <td>Every monday, at 05h</td>
+        <td>
+            For every known climatic indicator, refreshes its corresponding observation station vector tile layer
+        </td>
+        <td>-</td>
+    </tr>
+</tbody>
+</table>
+
+In addition to the periodic executions, each deployed workflow can also be run manually on-demand by going to its
+respective row menu and selecting the `quick run` entry - this will schedule a run of the workflow, to be started 
+shortly after.
+
+
+### Runs
+
+This section allows monitoring the status of workflow executions. It displays the logs and execution result of past and
+current executions.
+
+
+##### Run artifacts
+
+Upon selecting a run, its respective _Artifacts_ tab may show additional information about the results, as depicted on 
+the previous table. These provide a quick overview of the execution results.
+
 
 ## Tolgee translations app
 
-## ARPAV cline CLI
+The translations of the system frontend's static strings, like buttons and other static text can be edited using an
+integrated [tolgee](https://tolgee.io) instance, which is part of the system. This component is available at:
+
+<https://clima-tolgee.arpa.veneto.it>
+
+
+> [!NOTE]
+> ##### Access credentials
+>
+> Access credentials to the tolgee UI section would have been made available to all relevant parties. If not, please
+> request access
+
+TODO - Add tolgee instructions
