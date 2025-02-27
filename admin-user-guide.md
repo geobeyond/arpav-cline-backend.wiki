@@ -206,6 +206,8 @@ filename of the respective NetCDF file would be updated from a value like `cline
 
 ### Climatic indicators
 
+[[https://github.com/geobeyond/arpav-cline-backend/wiki/images/arpav_cline_climatic_indicators.png]]
+
 In the context of the arpav-cline system, a climatic indicator is a grouping of information which is common to a 
 combination of:
 
@@ -231,8 +233,13 @@ Additionally, climatic indicators are where some disambiguation configuration pa
   observations API refers to the mean temperature variable as `TDd` while the ARPAFVG observations API refers to it
   as `TAS`
 
+- The name by which scientific variables are known in the historical datasets' NetCDF files. For example, the 
+  historical mean temperature datasets use `TDd` as the name
+
 
 ### Spatial regions
+
+[[https://github.com/geobeyond/arpav-cline-backend/wiki/images/arpav_cline_spatial_regions.png]]
 
 Like its name implies, a spatial region is the spatial delimitation of relevant geographical areas in the context of
 the system. Together with a climatic indicator, a spatial region is used to define forecast and historical coverages.
@@ -280,7 +287,7 @@ This section has configurations for forecast-related datasets. The Forecast cove
 the actual NetCDF file details are configured. Year period groups, models and time windows are auxiliary configurations.
 
 
-##### Forecast coverage configurations
+##### Forecast coverage configurations (FCC)
 
 A **Forecast Coverage Configuration (FCC)** is a set of configuration parameters which allow the system to locate 
 and use forecast-related NetCDF files served by a THREDDS server. Each FCC represents a number of NetCDF files by 
@@ -306,7 +313,7 @@ period group. The following are useful properties of forecast coverage configura
 - WMS-related properties - `wms_main_layer_name`, `wms_secondary_layer_name`
 
 
-###### Forecast coverages
+###### Forecast coverages (FC)
 
 At runtime the system is able to take the information contained in the existing forecast coverage configurations and
 generate **Forecast Coverages (FC)**. Depending on the respective configuration's `scenarios`, `forecast_model_group`, 
@@ -397,7 +404,7 @@ This section has configurations for historical datasets. The historical coverage
 the actual NetCDF file details are configured. Year period groups are auxiliary configurations.
 
 
-##### Historical coverage configurations
+##### Historical coverage configurations (HCC)
 
 An **Historical Coverage Configuration (HCC)** is a set of configuration parameters which allow the system to locate
 and use historical NetCDF files served by a THREDDS server. Each HCC represents a number of NetCDF files by
@@ -418,7 +425,7 @@ period group. The following are useful properties of historical coverage configu
 - WMS-related properties - `wms_main_layer_name`
 
 
-###### Historical coverages
+###### Historical coverages (HC)
 
 At runtime the system is able to take the information contained in the existing historical coverage configurations and
 generate **Historical Coverages (HC)**. Depending on the respective configuration's `decades` and`year_period_group`, 
@@ -531,7 +538,37 @@ Measurements are created by another component of the system, which periodically 
 component is discussed below in the Prefect UI section.
 
 
-##### Observation series configurations
+##### Observation series configurations (OSC)
+
+**Observation series configurations (OSC)** are the means by which observation measurements from stations are 
+configured. These consist of a climatic indicator, with an observation measurement aggregation type and a set of 
+station managers. For example, some of the default system observation series configurations include:
+
+- `tas-absolute-annual-arpa_v:arpa_fvg-yearly`
+
+   This observation series uses the `tas-absolute-annual` climatic indicator and for observation measurements on 
+   stations managed by both ARPA-V and ARPA-FVG with a yearly aggregation.
+
+- `tas-absolute-annual-arpa_v:arpa_fvg-monthly`
+
+  This observation series also uses the `tas-absolute-annual` climatic indicator and also concerns stations managed by 
+  both ARPA-V and ARPA-FVG, but this time only storing measurements which have a monthly aggregation type
+
+- `cdds-absolute-annual-arpa_v-yearly`
+
+   This observation series uses the `cdds-absolute-annual` climatic indicator and only looks for measurements in 
+   observation stations managed by ARPA-V. It only considers measurements that have a yearly aggregation type.
+
+OSCs can be connected to both forecast and/or historical coverage configurations, allowing the frontend API client to 
+request that nearby stations also be included when getting time series. Additionally, in order for an FC or HC to be 
+able to provide a related observation stations vector tile layer URL, the respective FCC or HCC must be connected to 
+an OSC. In the figure below, which is for the FCC identified by
+`forecast-pr-absolute-annual-arpa_vfvgtaa-all_seasons-ensemble`, there is a connection to the OSC identified by 
+`tas-absolute-annual-arpa_v:arpa_fvg-seasonal`. This means that forecast coverages generated by this FCC will be able
+to tell the frontend API client that it should show the vector tile layer with observation stations that match this OSC
+and the system will also look for these stations when processing requests to generate time series.
+
+[[https://github.com/geobeyond/arpav-cline-backend/wiki/images/arpav_cline_fcc_osc_link.png]]
 
 
 ##### Stations
@@ -593,6 +630,8 @@ The prefect user interface is made up of several sections, with the most relevan
 
 ### Deployments
 
+[[https://github.com/geobeyond/arpav-cline-backend/wiki/images/arpav_cline_prefect_deployments.png]]
+
 The deployments section shows which prefect workflows are available for execution and their respective schedule. 
 The deployed workflows are described in the next table:
 
@@ -645,11 +684,15 @@ shortly after.
 This section allows monitoring the status of workflow executions. It displays the logs and execution result of past and
 current executions.
 
+[[https://github.com/geobeyond/arpav-cline-backend/wiki/images/arpav_cline_prefect_runs.png]]
+
 
 ##### Run artifacts
 
 Upon selecting a run, its respective _Artifacts_ tab may show additional information about the results, as depicted on 
 the previous table. These provide a quick overview of the execution results.
+
+[[https://github.com/geobeyond/arpav-cline-backend/wiki/images/arpav_cline_prefect_artifacts.png]]
 
 
 ## Tolgee translations app
