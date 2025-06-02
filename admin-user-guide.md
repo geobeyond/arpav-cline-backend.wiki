@@ -589,6 +589,21 @@ station is managed by one of the ARPA agencies and contains the following proper
 Stations are created by another component of the system, which periodically runs observation refresher tasks. This
 component is discussed below in the Prefect UI section.
 
+> [!note]
+> It is possible to blacklist observation stations, which means they will be ignored when refreshing their list from the
+> upstream ARPAV and ARPAFVG REST APIs. This is however a static list, which can only be changed via a configuration variable
+> which is picked up by the system during initialization.
+>
+> Blacklisting a station can be done by providing an environment variable named `ARPAV_PPCV__OBSERVATION_STATIONS_BLACKLIST` with its
+> value being a JSON array of station codes. This variable must be set in the environment of the service which runs the prefect static
+> worker.
+>
+> Example:
+>
+> ```shell
+> ARPAV_PPCV__OBSERVATION_STATIONS_BLACKLIST='["arpa_fvg-302"]'
+> ```
+
 The observation stations are also made available via a vector tiles API. There is a vector tile layer containing all
 observation stations and there are also individual vector tile layers for each climatic indicator's stations. The vector
 tile layers can be discovered at the URL:
