@@ -603,6 +603,10 @@ component is discussed below in the Prefect UI section.
 > ```shell
 > ARPAV_PPCV__OBSERVATION_STATIONS_BLACKLIST='["arpa_fvg-302"]'
 > ```
+>
+> Find more context about this feature in its PR description at:
+>
+> https://github.com/geobeyond/arpav-cline-backend/pull/422
 
 The observation stations are also made available via a vector tiles API. There is a vector tile layer containing all
 observation stations and there are also individual vector tile layers for each climatic indicator's stations. The vector
