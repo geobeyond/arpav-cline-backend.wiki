@@ -1,4 +1,4 @@
-# Production deployment plan
+# Production deployment
 
 Deployment to production environment follows a semi-automated process and requires SSH access
 
