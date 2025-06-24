@@ -1,12 +1,9 @@
 # Production deployment plan
 
-Deployment to production environment shall follow a semi-automated process. The initial deployments will require access
-to the node via SSH - later on we may lift this requirement.
+Deployment to production environment follows a semi-automated process and requires SSH access
 
-The idea is to use a deployment script, coupled with a suitable configuration file, which takes care of most 
-deployment-related tasks.
-
-The script is located on the backend repo, at the `/deployments/deploy.py` relative path.
+It uses a deployment script, coupled with a suitable configuration file, which takes care of most 
+deployment-related tasks. The script is located on the backend repo, at the `/deployments/deploy.py` relative path.
 
 
 ## Overview
