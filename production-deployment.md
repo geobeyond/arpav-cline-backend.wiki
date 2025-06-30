@@ -1,5 +1,3 @@
-# Production deployment
-
 Deployment to production environment follows a semi-automated process and requires SSH access
 
 It uses a deployment script, coupled with a suitable configuration file, which takes care of most 
