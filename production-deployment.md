@@ -229,3 +229,15 @@ just execute the deployment script, passing it the correct configuration file an
 cd ${DEPLOYMENT_ROOT}
 python3 deploy.py --config-file prod-deployment.cfg --confirm
 ```
+
+## Prepare the application
+
+After deployment you may need to
+
+- bootstrap the application data (if needed - usually only on the first deployment, or if the DB has been recreated)
+
+    ```shell
+    docker exec -ti arpav-cline-webapp-1 poetry run arpav_cline bootstrapp all
+    ```
+- fetch observation station data
+- restart the vector tile server
