@@ -254,5 +254,21 @@ After deployment you may need to
 - restart the vector tile server by issuing the following:
 
     ```shell
-    docker compose -f compose.yaml down martin && docker compose -f compose.yaml up -d --force-recreate martin
+    docker compose -f compose.yaml down martin \
+        && docker compose -f compose.yaml up -d --force-recreate martin
+    ```
+
+
+## Subsequent deployments
+
+After the first deployment, subsequent deployments to production are simpler:
+
+1. Create a git tag of the backend and frontend versions to be deployed and let the repository CI workflows build the respective docker image(s) and publish them in the github container repo
+
+2. Access the production environment and adjust the contents of the `prod-deployment.cfg` file - this needs at least the versions of the backend and frontend which are to be deployed
+
+3. Run the deployment script:
+
+    ```shell
+    python3 deploy.py --config-file prod-deployment.cfg --confirm
     ```
