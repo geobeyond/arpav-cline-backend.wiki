@@ -237,7 +237,22 @@ After deployment you may need to
 - bootstrap the application data (if needed - usually only on the first deployment, or if the DB has been recreated)
 
     ```shell
-    docker exec -ti arpav-cline-webapp-1 poetry run arpav_cline bootstrapp all
+    docker exec -ti arpav-cline-webapp-1 \
+        poetry run arpav_cline bootstrapp all \
+            /home/appuser/app/data/spatial-regions \
+            /home/appuser/app/data/municipalities-istat-2021.geojson
     ```
+
 - fetch observation station data
-- restart the vector tile server
+
+    Use the prefect web UI, which is available at the `/prefect/ui` endpoint to schedule a run of the existing deployments, ensuring that they are run sequentially (one after the other) in the following order:
+
+    - `refresh_stations`
+    - `refresh_measurements`
+    - `refresh_station_variables`
+
+- restart the vector tile server by issuing the following:
+
+    ```shell
+    docker compose -f compose.yaml down martin && docker compose -f compose.yaml up -d --force-recreate martin
+    ```
